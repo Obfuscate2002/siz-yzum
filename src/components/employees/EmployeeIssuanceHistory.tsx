@@ -118,6 +118,10 @@ export const EmployeeIssuanceHistory = ({ employeeId }: Props) => {
             render: () => "",
         },
         {
+            title: "Периодичность выдачи",
+            key: "wearPeriod"
+        },
+        {
             title: "Подпись получившего СИЗ",
             key: "signature",
             width: 180,

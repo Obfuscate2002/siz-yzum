@@ -6,6 +6,7 @@ const {Content, Footer} = Layout;
 
 type PagePath =
     | '/employees'
+    | '/employeesArchive'
     | '/ppe'
     | '/norms'
     | '/dashboard'
@@ -19,6 +20,7 @@ type PagePath =
     | '/ppeIssuanceStatements'
     | '/warehouse/goodsReceiptNotes'
 
+
 const AppLayout: React.FC = () => {
 
     const location = useLocation();
@@ -27,6 +29,7 @@ const AppLayout: React.FC = () => {
     const pageTitles: Record<PagePath, string> = {
         '/dashboard': 'Дашборд',
         '/employees': 'Сотрудники',
+        '/employeesArchive': 'Архив сотрудников' ,
         '/ppe': 'СИЗ',
         '/norms': 'Нормы',
         '/norms_catalog': 'Справочник видов номенклатуры',

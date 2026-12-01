@@ -14,6 +14,7 @@ import {PageWarehouseСounterparties} from "./pages/PageWarehouseСounterparties
 import {PagePpeIssuanceStatements} from "./pages/PagePpeIssuanceStatements.tsx";
 import {PageGoodsReceiptNotes} from "./pages/PageGoodsReceiptNotes.tsx";
 import {PageCreateWarehouseReceipt} from "./pages/PageCreateWarehouseReceipt.tsx";
+import {PageEmployeesArchive} from "./pages/PageEmployeesArchive.tsx";
 
 
 function App() {
@@ -24,6 +25,7 @@ function App() {
                 <Route path="/" element={<AppLayout/>}>
                     <Route path={'dashboard'} element={<PageDashboard/>}/>
                     <Route path={'employees'} element={<PageEmployees/>}/>
+                    <Route path={'employeesArchive'} element={<PageEmployeesArchive/>}/>
                     <Route path={'norms_catalog'} element={<PageNormsCatalog/>}/>
                     <Route path={'issuance_norms'} element={<PageIssuanceNorms/>}/>
                     <Route path={'ppe'} element={<PagePpes/>}/>

@@ -97,9 +97,13 @@ export const WarehouseReceiptDetails = ({receipt, items, loading = false}: Wareh
         <div className={'flex flex-col gap-3'}>
             <Card
                 title={
-                    <span className="font-semibold text-gray-800">
-            Основная информация
-        </span>
+                <div className={'flex flex-row justify-between'}>
+                    <span className=" text-lg font-semibold text-gray-800">
+                        Основная информация
+                    </span>
+
+                </div>
+
                 }
                 className="shadow-sm"
                 styles={{ body: { padding: 20 } }}

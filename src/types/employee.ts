@@ -6,6 +6,7 @@ export interface Employee {
     unit: string;
     personnelNumber: string;
     comment: string;
+    status: string;
 
     division:string;
 

@@ -57,9 +57,7 @@ export const PageGoodsReceiptNotes = () => {
         setIsDrawerOpen(true);
     }
 
-    const handleEdit = (record: WarehouseReceipt) => {
-        console.log('Редактирование:', record);
-    }
+
 
     const handleDelete = (record: WarehouseReceipt) => {
         Modal.confirm({
@@ -214,8 +212,6 @@ export const PageGoodsReceiptNotes = () => {
         )
     }
 
-
-console.log(handleEdit)
 
     return (
         <>

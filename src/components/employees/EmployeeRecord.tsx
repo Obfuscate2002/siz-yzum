@@ -9,6 +9,7 @@ import {
     Row,
     Col, Divider, message, Popconfirm, Tag, DatePicker, Select, Tabs
 } from "antd";
+import { useQueryClient } from "@tanstack/react-query";
 import dayjs, {Dayjs} from "dayjs";
 import {createStaticStyles} from "antd-style";
 import Text from "antd/es/typography/Text";
@@ -21,6 +22,7 @@ import type {Division} from "../../types/divisions.ts";
 import type { Position } from "../../api/ppePositions.api.ts";
 import {deleteEmployee, updateEmployee} from "../../api/employees.api.ts";
 import {EmployeeIssuanceHistory} from "./EmployeeIssuanceHistory.tsx";
+import {pb} from "../../pocketbase/pocketbase.ts";
 interface EmployeeFormValues {
     fullName: string;
     position: string;
@@ -71,6 +73,7 @@ interface SharedContentProps {
     allDivisions: Division[];
     setActiveTab: React.Dispatch<React.SetStateAction<string>>;
     activeTab: string;
+    onClose: () => void;
 }
 
 const SharedContent = ({
@@ -84,10 +87,11 @@ const SharedContent = ({
                            allPpePositions,
                            allDivisions,
                            setActiveTab,
-                           activeTab}: SharedContentProps) => {
+                           activeTab,
+                           onClose}: SharedContentProps) => {
 
     const [loading, setLoading] = useState(false);
-
+    const queryClient = useQueryClient();
     const formatDateOfEmployment = (date?: string) => {
         if(!date) return;
 
@@ -162,6 +166,25 @@ const SharedContent = ({
         }
 
         setEdit(true);
+    }
+
+    const handleSaveEmployeeInArchif = async () => {
+        if(!employee) return;
+        try {
+            await pb.collection("employees").update(employee.id, {
+                status: "dismissed",
+            });
+
+            await Promise.all([
+                queryClient.invalidateQueries({ queryKey: ["employees"] }),
+                queryClient.invalidateQueries({ queryKey: ["dismissedEmployees"] }),
+            ]);
+
+            message.success("Сотрудник перемещён в архив");
+            onClose()
+        } catch (error) {
+            message.error("Не удалось изменить статус сотрудника");
+        }
     }
 
     return (
@@ -308,7 +331,19 @@ const SharedContent = ({
                                                     Удалить сотрудника
                                                 </Button>
                                             </Popconfirm>
+
                                         </div>
+                                        <Divider/>
+                                        <div className={'flex justify-end pt-2'}>
+                                            <Button
+                                                color={'geekblue'}
+                                                variant={'outlined'}
+                                                onClick={handleSaveEmployeeInArchif}
+                                            >
+                                                Переместить в архив
+                                            </Button>
+                                        </div>
+
                                     </>
                                 )}
                             </>
@@ -442,6 +477,7 @@ export const EmployeeRecord = ({
                 allDivisions={allDivisions}
                 setActiveTab={setActiveTab}
                 activeTab={activeTab}
+                onClose={handleClose}
             />
         </Drawer>
     )

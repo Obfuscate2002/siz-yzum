@@ -2,7 +2,7 @@ import {Avatar, Menu, type MenuProps} from "antd";
 import React from "react";
 import Sider from "antd/es/layout/Sider";
 import {
-    AppstoreOutlined,
+    AppstoreOutlined, AuditOutlined,
     BankOutlined, CheckSquareOutlined, FileTextOutlined,
     HomeOutlined, SafetyOutlined, SettingOutlined, ShopOutlined, UsergroupAddOutlined,
     UserOutlined
@@ -27,6 +27,7 @@ function getItem(
 const items: MenuItem[] = [
     getItem('Главная', 'dashboard', <HomeOutlined />),
     getItem('Сотрудники', 'employees', <UsergroupAddOutlined />),
+    getItem('Архив сотрудников', 'employeesArchive', <AuditOutlined />),
     getItem('СИЗ', 'ppe', <SafetyOutlined />),
     getItem('Справочник видов норм', 'norms_catalog', <CheckSquareOutlined />),
     getItem('Нормы выдачи', 'issuance_norms'),
