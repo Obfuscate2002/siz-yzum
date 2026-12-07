@@ -1,13 +1,14 @@
-import {Avatar, Menu, type MenuProps} from "antd";
+import {Avatar, Button, Menu, type MenuProps} from "antd";
 import React from "react";
 import Sider from "antd/es/layout/Sider";
 import {
     AppstoreOutlined, AuditOutlined,
     BankOutlined, CheckSquareOutlined, FileTextOutlined,
-    HomeOutlined, SafetyOutlined, SettingOutlined, ShopOutlined, UsergroupAddOutlined,
+    HomeOutlined, SettingOutlined, ShopOutlined, UsergroupAddOutlined,
     UserOutlined
 } from "@ant-design/icons";
 import {useLocation, useNavigate} from "react-router";
+import {pb} from "../../pocketbase/pocketbase.ts";
 type MenuItem = Required<MenuProps>['items'][number];
 
 function getItem(
@@ -28,9 +29,7 @@ const items: MenuItem[] = [
     getItem('Главная', 'dashboard', <HomeOutlined />),
     getItem('Сотрудники', 'employees', <UsergroupAddOutlined />),
     getItem('Архив сотрудников', 'employeesArchive', <AuditOutlined />),
-    getItem('СИЗ', 'ppe', <SafetyOutlined />),
     getItem('Справочник видов норм', 'norms_catalog', <CheckSquareOutlined />),
-    getItem('Нормы выдачи', 'issuance_norms'),
     getItem('Справочник норм СИЗ', 'ppeIssuanceStandards'),
     getItem('Справочник подразделений', 'divisions'),
     getItem('Настройки', 'settings', <SettingOutlined />),
@@ -55,7 +54,16 @@ const items: MenuItem[] = [
 
 ];
 
-export const Sidebar = () => {
+interface SidebarProps {
+    onLogout?: () => void;
+}
+
+export const Sidebar = ({onLogout}: SidebarProps) => {
+
+    const currentUser = pb.authStore.model;
+
+    const userEmail = currentUser?.email ?? "Пользователь";
+    const userName = currentUser?.name ?? currentUser?.username ?? "Пользователь";
 
     const navigate = useNavigate();
     const location = useLocation();
@@ -102,16 +110,16 @@ export const Sidebar = () => {
                             <div className={'flex gap-2'}>
 
                                 <span>
-                            vasya@yrzum76.su
+                            {userEmail}
                         </span>
                             </div>
                             <span className={'text-black/40'}>
-                            Пользователь
+                             {userName}
                         </span>
                         </div>
                     </div>
+                    <Button color={'magenta'} variant={'link'} onClick={onLogout}>Выйти из аккаунта</Button>
                 </div>
-
             </Sider>
         </div>
 

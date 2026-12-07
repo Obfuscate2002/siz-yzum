@@ -1,18 +1,17 @@
-import { Breadcrumb, Layout, theme } from 'antd';
+import {Breadcrumb, Layout, message, theme} from 'antd';
 import {Sidebar} from "./Sidebar.tsx";
 import {HeaderLayout} from "./Header.tsx";
-import {Outlet, useLocation} from "react-router";
+import {Outlet, useLocation, useNavigate} from "react-router";
+import {pb} from "../../pocketbase/pocketbase.ts";
 const {Content, Footer} = Layout;
 
 type PagePath =
     | '/employees'
     | '/employeesArchive'
-    | '/ppe'
     | '/norms'
     | '/dashboard'
     | '/settings'
     | '/norms_catalog'
-    | '/issuance_norms'
     | '/ppeIssuanceStandards'
     | '/divisions'
     | '/warehouse/nomenclature'
@@ -26,14 +25,14 @@ const AppLayout: React.FC = () => {
     const location = useLocation();
     const currentPath = location.pathname;
 
+    const navigate = useNavigate();
+
     const pageTitles: Record<PagePath, string> = {
         '/dashboard': 'Дашборд',
         '/employees': 'Сотрудники',
         '/employeesArchive': 'Архив сотрудников' ,
-        '/ppe': 'СИЗ',
         '/norms': 'Нормы',
         '/norms_catalog': 'Справочник видов номенклатуры',
-        '/issuance_norms': 'Нормы выдачи',
         '/ppeIssuanceStandards': 'Справочник норм СИЗ',
         '/settings': 'Настройки',
         '/divisions': 'Справочник подразделений',
@@ -70,9 +69,17 @@ const AppLayout: React.FC = () => {
 
     const currentYear = new Date().getFullYear();
 
+    const handleLogout = () => {
+        pb.authStore.clear();
+
+        message.success("Вы вышли из аккаунта");
+
+        navigate('/login', { replace: true });
+    }
+
     return (
         <Layout style={{ minHeight: '100vh' }}>
-        <Sidebar/>
+        <Sidebar onLogout={handleLogout}/>
             <Layout style={{
                 marginLeft: 280,
                 minHeight: '100vh',

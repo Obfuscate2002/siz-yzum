@@ -808,7 +808,8 @@ export const PagePpeIssuanceStatements = () => {
                     setStandards([]);
                 }}
                 footer={null}
-                width={1000}
+                width={1400}
+                style={{ top: 20 }}
                 destroyOnHidden
             >
                 <div className="mb-4">
@@ -833,20 +834,21 @@ export const PagePpeIssuanceStatements = () => {
                     >
                         <Form.List name="items">
                             {(fields, { remove, add }) => (
-                                <>
+                                <div className="flex flex-col gap-3">
                                     {fields.map(({ key, name, ...restField }) => (
                                         <div
                                             key={key}
-                                            className="border rounded-lg p-4 mb-4"
+                                            className="border border-gray-200 rounded-lg p-3 bg-gray-50"
                                         >
                                             <div className="flex justify-between items-center mb-3">
-                                                <Typography.Title level={5} className="!mb-0">
+                                                <Typography.Text strong>
                                                     Позиция {name + 1}
-                                                </Typography.Title>
+                                                </Typography.Text>
 
                                                 <Button
                                                     danger
                                                     type="text"
+                                                    size="small"
                                                     icon={<DeleteOutlined />}
                                                     onClick={() => remove(name)}
                                                 >
@@ -854,120 +856,145 @@ export const PagePpeIssuanceStatements = () => {
                                                 </Button>
                                             </div>
 
-                                            <Form.Item
-                                                {...restField}
-                                                label="Номенклатура по нормам СИЗ"
-                                                name={[name, "nomenclature"]}
-                                                rules={[
-                                                    {
-                                                        required: true,
-                                                        message: "Не указана номенклатура по нормам",
-                                                    },
-                                                ]}
-                                            >
-                                                <Input />
-                                            </Form.Item>
-
-                                            <Form.Item
-                                                {...restField}
-                                                label="Номенклатура складского учёта"
-                                                name={[name, "warehouse_nomenclature"]}
-                                                rules={[
-                                                    {
-                                                        required: true,
-                                                        message: "Выберите складскую номенклатуру",
-                                                    },
-                                                ]}
-                                            >
-                                                <Select
-                                                    showSearch
-                                                    optionFilterProp="label"
-                                                    options={warehouseNomenclature.map(item => ({
-                                                        value: item.id,
-                                                        label: `${item.name} (${item.productCode})`,
-                                                    }))}
-                                                    onChange={value => {
-                                                        const selected =
-                                                            warehouseNomenclature.find(
-                                                                item => item.id === value
-                                                            );
-
-                                                        if (selected) {
-                                                            itemsForm.setFieldValue(
-                                                                ["items", name, "unit"],
-                                                                selected.unit
-                                                            );
-                                                        }
-                                                    }}
-                                                />
-                                            </Form.Item>
-
-                                            <div className="grid grid-cols-2 gap-3">
-                                                <Form.Item
-                                                    {...restField}
-                                                    label="Количество"
-                                                    name={[name, "quantity"]}
-                                                    rules={[
-                                                        {
-                                                            required: true,
-                                                            message: "Укажите количество",
-                                                        },
-                                                    ]}
-                                                >
-                                                    <InputNumber
-                                                        min={1}
-                                                        className="w-full"
-                                                    />
-                                                </Form.Item>
-
-                                                <Form.Item
-                                                    {...restField}
-                                                    label="Единица измерения"
-                                                    name={[name, "unit"]}
-                                                    rules={[
-                                                        {
-                                                            required: true,
-                                                            message: "Укажите единицу измерения",
-                                                        },
-                                                    ]}
-                                                >
-                                                    <Input />
-                                                </Form.Item>
-
-                                                <Form.Item
-                                                    {...restField}
-                                                    label="Срок носки (в месяцах)"
-                                                    name={[name, "wearPeriod"]}
-                                                >
-                                                    <InputNumber
-                                                        min={1}
-                                                        className="w-full"
-                                                    />
-                                                </Form.Item>
-
-                                                <Form.Item
-                                                    {...restField}
-                                                    label="Единица срока"
-                                                    name={[name, "wearPeriodUnit"]}
-                                                >
-                                                    <Select
-                                                        options={[
+                                            <div className="grid grid-cols-12 gap-x-3 gap-y-1 items-start">
+                                                {/* Наименование по нормам */}
+                                                <div className="col-span-12 xl:col-span-3">
+                                                    <Form.Item
+                                                        {...restField}
+                                                        label="Норма СИЗ"
+                                                        name={[name, "nomenclature"]}
+                                                        rules={[
                                                             {
-                                                                value: "month",
-                                                                label: "Месяцы",
+                                                                required: true,
+                                                                message: "Укажите наименование",
                                                             },
                                                         ]}
-                                                    />
-                                                </Form.Item>
-                                            </div>
+                                                    >
+                                                        <Input size="middle" />
+                                                    </Form.Item>
+                                                </div>
 
-                                            <Form.Item
-                                                {...restField}
-                                                label="Комментарий"
-                                                name={[name, "comment"]}
-                                            >
-                                                <Input.TextArea rows={2} />
-                                            </Form.Item>
+                                                {/* Складская номенклатура */}
+                                                <div className="col-span-12 xl:col-span-3">
+                                                    <Form.Item
+                                                        {...restField}
+                                                        label="Складская номенклатура"
+                                                        name={[name, "warehouse_nomenclature"]}
+                                                        rules={[
+                                                            {
+                                                                required: true,
+                                                                message: "Выберите номенклатуру",
+                                                            },
+                                                        ]}
+                                                    >
+                                                        <Select
+                                                            size="middle"
+                                                            showSearch
+                                                            optionFilterProp="label"
+                                                            placeholder="Выберите товар"
+                                                            options={warehouseNomenclature.map(item => ({
+                                                                value: item.id,
+                                                                label: `${item.name} (${item.productCode})`,
+                                                            }))}
+                                                            onChange={value => {
+                                                                const selected = warehouseNomenclature.find(
+                                                                    item => item.id === value
+                                                                );
+
+                                                                if (selected) {
+                                                                    itemsForm.setFieldValue(
+                                                                        ["items", name, "unit"],
+                                                                        selected.unit
+                                                                    );
+                                                                }
+                                                            }}
+                                                        />
+                                                    </Form.Item>
+                                                </div>
+
+                                                {/* Количество */}
+                                                <div className="col-span-6 sm:col-span-2 xl:col-span-1">
+                                                    <Form.Item
+                                                        {...restField}
+                                                        label="Кол-во"
+                                                        name={[name, "quantity"]}
+                                                        rules={[
+                                                            {
+                                                                required: true,
+                                                                message: "Укажите количество",
+                                                            },
+                                                        ]}
+                                                    >
+                                                        <InputNumber
+                                                            min={1}
+                                                            size="middle"
+                                                            className="w-full"
+                                                        />
+                                                    </Form.Item>
+                                                </div>
+
+                                                {/* Единица измерения */}
+                                                <div className="col-span-6 sm:col-span-2 xl:col-span-1">
+                                                    <Form.Item
+                                                        {...restField}
+                                                        label="Ед. изм."
+                                                        name={[name, "unit"]}
+                                                        rules={[
+                                                            {
+                                                                required: true,
+                                                                message: "Укажите единицу",
+                                                            },
+                                                        ]}
+                                                    >
+                                                        <Input size="middle" />
+                                                    </Form.Item>
+                                                </div>
+
+                                                {/* Срок носки */}
+                                                <div className="col-span-6 sm:col-span-2 xl:col-span-1">
+                                                    <Form.Item
+                                                        {...restField}
+                                                        label="Срок"
+                                                        name={[name, "wearPeriod"]}
+                                                    >
+                                                        <InputNumber
+                                                            min={1}
+                                                            size="middle"
+                                                            className="w-full"
+                                                            placeholder="—"
+                                                        />
+                                                    </Form.Item>
+                                                </div>
+
+                                                {/* Единица срока */}
+                                                <div className="col-span-6 sm:col-span-2 xl:col-span-1">
+                                                    <Form.Item
+                                                        {...restField}
+                                                        label="Период"
+                                                        name={[name, "wearPeriodUnit"]}
+                                                    >
+                                                        <Select
+                                                            size="middle"
+                                                            options={[
+                                                                { value: "day", label: "Дни" },
+                                                                { value: "month", label: "Мес." },
+                                                                { value: "year", label: "Годы" },
+                                                            ]}
+                                                        />
+                                                    </Form.Item>
+                                                </div>
+
+                                                {/* Комментарий */}
+                                                <div className="col-span-12 xl:col-span-2">
+                                                    <Form.Item
+                                                        {...restField}
+                                                        label="Комментарий"
+                                                        name={[name, "comment"]}
+                                                    >
+                                                        <Input size="middle" placeholder="Комментарий" />
+                                                    </Form.Item>
+                                                </div>
+                                            </div>
                                         </div>
                                     ))}
 
@@ -986,7 +1013,7 @@ export const PagePpeIssuanceStatements = () => {
                                     >
                                         Добавить позицию вручную
                                     </Button>
-                                </>
+                                </div>
                             )}
                         </Form.List>
 
