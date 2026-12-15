@@ -7,6 +7,9 @@ import type {PpeIssuanceStandardExpanded} from "../../types/ppeIssuanceStandards
 import type {ContractPosition} from "../../types/contractPositions.ts";
 import type {Division} from "../../types/divisions.ts";
 import type {Position} from "../../api/ppePositions.api.ts";
+import {sortText} from "../../shared/lib/table/sorters.ts";
+import type {ColumnsType} from "antd/es/table";
+import {CustomSortIcon} from "../../shared/lib/table/customSortItem.tsx";
 
 const formatDateUpdate = (date: string) => {
     if (!date) return;
@@ -31,16 +34,24 @@ const formatDateOfEmployment = (date: string) => {
 }
 
 
-const columns = [
+const columns: ColumnsType<Employee> = [
     {
         title: "Табельный номер",
         dataIndex: "personnelNumber",
         key: "personnelNumber",
+        sorter: (a, b) => sortText(a.personnelNumber, b.personnelNumber),
+        sortIcon: ({ sortOrder }) => (
+            <CustomSortIcon sortOrder={sortOrder} />
+        ),
     },
     {
         title: 'ФИО',
         dataIndex: 'fullName',
         key: 'fullName',
+        sorter: (a, b) => sortText(a.fullName, b.fullName),
+        sortIcon: ({ sortOrder }) => (
+            <CustomSortIcon sortOrder={sortOrder} />
+        ),
     },
     {
         title: 'Подразделение',
@@ -48,7 +59,15 @@ const columns = [
         key: 'division',
         render: (_: unknown, record: Employee) => {
             return record.expand?.division?.name ?? 'Не указано'
-        }
+        },
+        sorter: (a, b) => sortText(
+            a.expand?.division?.name,
+            b.expand?.division?.name
+        ),
+        sortIcon: ({sortOrder}) => (
+            <CustomSortIcon sortOrder={sortOrder}/>
+        )
+
     },
     {
         title: 'Должность по трудовому договору',
@@ -56,7 +75,14 @@ const columns = [
         key: 'contractPosition',
         render: (_: unknown, record: Employee) => {
             return record.expand?.contractPosition?.name ?? 'Не указано'
-        }
+        },
+        sorter: (a, b) => sortText(
+            a.expand?.contractPosition?.name,
+            b.expand?.contractPosition?.name
+        ),
+        sortIcon: ({ sortOrder }) => (
+            <CustomSortIcon sortOrder={sortOrder} />
+        ),
     },
     {
         title: 'Должность по СИЗ',
@@ -64,7 +90,14 @@ const columns = [
         key: 'positionRelation',
         render: (_: unknown, record: Employee) => {
             return record.expand?.positionRelation?.name ?? 'Не указано'
-        }
+        },
+        sorter: (a, b) => sortText(
+            a.expand?.positionRelation?.name,
+            b.expand?.positionRelation?.name
+        ),
+        sortIcon: ({ sortOrder }) => (
+            <CustomSortIcon sortOrder={sortOrder} />
+        ),
     },
     {
         title: 'Обновлено',
@@ -75,7 +108,11 @@ const columns = [
                 <Tag variant={"filled"} color={"purple"}>
                     {formatDateUpdate(record.updated) ?? 'Не указано'}
                 </Tag>)
-        }
+        },
+        sorter: (a, b) => sortText(a.updated, b.updated),
+        sortIcon: ({ sortOrder }) => (
+            <CustomSortIcon sortOrder={sortOrder} />
+        ),
     },
     {
         title: 'Дата приема на работу',
@@ -87,7 +124,11 @@ const columns = [
                     {formatDateOfEmployment(record.date_of_employment) ?? 'Не указано'}
                 </Tag>
             )
-        }
+        },
+        sorter: (a, b) => sortText(a.date_of_employment, b.date_of_employment),
+        sortIcon: ({ sortOrder }) => (
+            <CustomSortIcon sortOrder={sortOrder} />
+        ),
 
     },
     {
@@ -166,6 +207,10 @@ export const EmployeesTable = ({
                     onClick: () => {setSelectedEmployeeId(record.id)},
                     style: { cursor: "pointer" },
                 })}
+                showSorterTooltip={{
+                    title: 'Нажмите, чтобы изменить порядок сортировки',
+                }}
+                tableLayout={'fixed'}
             />
         </div>
     )

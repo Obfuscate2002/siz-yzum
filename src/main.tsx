@@ -6,6 +6,7 @@ import { StyleProvider } from '@ant-design/cssinjs';
 import {ConfigProvider} from "antd";
 import {BrowserRouter} from "react-router";
 import {QueryClient, QueryClientProvider} from "@tanstack/react-query";
+import {AppProvider} from "./app/providers/AppProvider.tsx";
 
 const queryClient = new QueryClient({
     defaultOptions: {
@@ -23,7 +24,9 @@ createRoot(document.getElementById('root')!).render(
                 <ConfigProvider>
                     <StrictMode>
                         <QueryClientProvider client={queryClient}>
-                            <App />
+                            <AppProvider>
+                                <App />
+                            </AppProvider>
                         </QueryClientProvider>
                     </StrictMode>,
                 </ConfigProvider>
