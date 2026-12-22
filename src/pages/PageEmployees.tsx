@@ -8,6 +8,8 @@ import {useContractPositions} from "../hooks/useContractPositions.tsx";
 import {useDivisions} from "../hooks/useDivisions.tsx";
 import {usePpeIssuanceStandards} from "../hooks/usePpeIssuanceStandards.tsx";
 import {usePpePositions} from "../hooks/usePositions.tsx";
+import {Typography} from "antd";
+import {UserSwitchOutlined} from "@ant-design/icons";
 
 export const PageEmployees = () => {
     const {
@@ -76,16 +78,20 @@ export const PageEmployees = () => {
 
 return (
     <div>
-        <div className={'flex flex-row gap-3'}>
-            <EmployeeModal
-                loadData={loadData}
-                allContractPositions={allContractPositions}
-                allDivisions={allDivisions}
-                allPpePositions={allPpePositions}
+        <div className={'flex justify-between items-center'}>
+            <Typography.Title level={1}><UserSwitchOutlined /> СПРАВОЧНИК СОТРУДНИКОВ</Typography.Title>
+            <div className={'flex flex-row gap-3'}>
+                <EmployeeModal
+                    loadData={loadData}
+                    allContractPositions={allContractPositions}
+                    allDivisions={allDivisions}
+                    allPpePositions={allPpePositions}
 
-            />
-            <ImportEmployees />
+                />
+                <ImportEmployees />
+            </div>
         </div>
+
 
         <EmployeesTable
             ppeIssuanceStandards={ppeIssuanceStandards}

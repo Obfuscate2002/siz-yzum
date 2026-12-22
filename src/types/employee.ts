@@ -20,6 +20,7 @@ export interface Employee {
     isActive: boolean;
 
     date_of_employment: string;
+    date_of_dismissal: string;
 
     created: string;
     updated: string;

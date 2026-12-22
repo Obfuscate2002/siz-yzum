@@ -7,7 +7,8 @@ import {
     Input,
     Typography,
     Row,
-    Col, Divider, message, Popconfirm, Tag, DatePicker, Select, Tabs
+    Col, Divider, message, Popconfirm, Tag, DatePicker, Select, Tabs,
+    Modal
 } from "antd";
 import { useQueryClient } from "@tanstack/react-query";
 import dayjs, {Dayjs} from "dayjs";
@@ -91,6 +92,11 @@ const SharedContent = ({
                            onClose}: SharedContentProps) => {
 
     const [loading, setLoading] = useState(false);
+    const [isDismissModalOpen, setIsDismissModalOpen] = useState(false);
+    const [dismissalDate, setDismissalDate] = useState<Dayjs | null>(dayjs());
+    const [isSavingDismissal, setIsSavingDismissal] = useState(false);
+    const [dismissalComment, setDismissalComment] = useState("");
+
     const queryClient = useQueryClient();
     const formatDateOfEmployment = (date?: string) => {
         if(!date) return;
@@ -169,23 +175,60 @@ const SharedContent = ({
     }
 
     const handleSaveEmployeeInArchif = async () => {
-        if(!employee) return;
+        if (!employee) {
+            message.error("Сотрудник не найден");
+            return;
+        }
+
+        if (!dismissalDate) {
+            message.warning("Укажите дату увольнения");
+            return;
+        }
+
         try {
-            await pb.collection("employees").update(employee.id, {
+            setIsSavingDismissal(true);
+
+            const updateData: {
+                status: string;
+                isActive: boolean;
+                date_of_dismissal: string;
+                comment?: string;
+            } = {
                 status: "dismissed",
-            });
+                isActive: false,
+                date_of_dismissal: dismissalDate.format("DD.MM.YYYY"),
+            };
+
+            if (dismissalComment.trim()) {
+                updateData.comment = dismissalComment.trim();
+            }
+
+            await pb.collection("employees").update(employee.id, updateData);
 
             await Promise.all([
-                queryClient.invalidateQueries({ queryKey: ["employees"] }),
-                queryClient.invalidateQueries({ queryKey: ["dismissedEmployees"] }),
+                queryClient.invalidateQueries({
+                    queryKey: ["employees"],
+                }),
+                queryClient.invalidateQueries({
+                    queryKey: ["dismissedEmployees"],
+                }),
             ]);
 
             message.success("Сотрудник перемещён в архив");
-            onClose()
+
+            setIsDismissModalOpen(false);
+            setDismissalDate(dayjs());
+            setDismissalComment("");
+
+            onClose();
+
         } catch (error) {
-            message.error("Не удалось изменить статус сотрудника");
+            console.error("Ошибка увольнения сотрудника:", error);
+            message.error("Не удалось переместить сотрудника в архив");
+        } finally {
+            setIsSavingDismissal(false);
         }
-    }
+    };
 
     return (
         <>
@@ -336,9 +379,12 @@ const SharedContent = ({
                                         <Divider/>
                                         <div className={'flex justify-end pt-2'}>
                                             <Button
-                                                color={'geekblue'}
-                                                variant={'outlined'}
-                                                onClick={handleSaveEmployeeInArchif}
+                                                color="geekblue"
+                                                variant="outlined"
+                                                onClick={() => {
+                                                    setDismissalDate(dayjs());
+                                                    setIsDismissModalOpen(true);
+                                                }}
                                             >
                                                 Переместить в архив
                                             </Button>
@@ -368,6 +414,63 @@ const SharedContent = ({
                     },
                 ]}
             />
+            <Modal
+                title="Подтверждение увольнения"
+                open={isDismissModalOpen}
+                onCancel={() => {
+                    if (!isSavingDismissal) {
+                        setIsDismissModalOpen(false);
+                    }
+                }}
+                onOk={handleSaveEmployeeInArchif}
+                okText="Уволить сотрудника"
+                cancelText="Отмена"
+                confirmLoading={isSavingDismissal}
+                okButtonProps={{
+                    danger: true,
+                    disabled: !dismissalDate,
+                }}
+                cancelButtonProps={{
+                    disabled: isSavingDismissal,
+                }}
+                destroyOnHidden
+            >
+                <div className="flex flex-col gap-3">
+                    <Typography.Text>
+                        Вы уверены, что хотите переместить сотрудника{" "}
+                        <Typography.Text strong>
+                            {employee?.fullName}
+                        </Typography.Text>{" "}
+                        в архив?
+                    </Typography.Text>
+
+                    <Typography.Text strong>
+                        Укажите дату увольнения:
+                    </Typography.Text>
+
+                    <DatePicker
+                        className="w-full"
+                        format="DD.MM.YYYY"
+                        value={dismissalDate}
+                        onChange={setDismissalDate}
+                        placeholder="Выберите дату увольнения"
+                        disabled={isSavingDismissal}
+                    />
+                    <Typography.Text strong>
+                        Комментарий к увольнению:
+                    </Typography.Text>
+
+                    <Input.TextArea
+                        value={dismissalComment}
+                        onChange={(e) => setDismissalComment(e.target.value)}
+                        placeholder="Укажите причину увольнения или дополнительную информацию..."
+                        rows={4}
+                        maxLength={1000}
+                        showCount
+                        disabled={isSavingDismissal}
+                    />
+                </div>
+            </Modal>
         </>
     );
 }
